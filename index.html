@@ -1,0 +1,1049 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeSense AI - Code Assessment Tool</title>
+
+<style>
+:root {
+    --bg: #0b1020;
+    --panel: #121a2d;
+    --panel2: #18233a;
+    --border: #293750;
+    --text: #eaf0ff;
+    --muted: #8e9bb5;
+    --primary: #7775ff;
+    --cyan: #36d6df;
+    --green: #31d69b;
+    --red: #ff647c;
+    --yellow: #ffca68;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+}
+
+button, select, textarea { font: inherit; }
+
+header {
+    height: 72px;
+    padding: 0 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: #0e1526;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
+
+.logo span { color: var(--primary); }
+
+.header-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.status {
+    color: var(--green);
+    font-size: 12px;
+    background: #12352f;
+    padding: 7px 12px;
+    border-radius: 20px;
+}
+
+main {
+    max-width: 1450px;
+    padding: 35px 4%;
+    margin: auto;
+}
+
+.hero {
+    margin-bottom: 28px;
+}
+
+.hero h1 {
+    font-size: clamp(25px, 4vw, 36px);
+    margin-bottom: 9px;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero p {
+    color: var(--muted);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.panel-header {
+    min-height: 58px;
+    padding: 13px 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-header h3 { font-size: 14px; }
+
+.panel-header small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+select, .btn {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.btn:hover { border-color: var(--primary); }
+
+.btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    font-weight: 700;
+}
+
+.btn.primary:hover { background: #625ff0; }
+
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.editor-wrap {
+    display: flex;
+    height: 440px;
+    background: #0c1323;
+    overflow: hidden;
+}
+
+.line-numbers {
+    width: 42px;
+    flex-shrink: 0;
+    padding: 15px 9px;
+    text-align: right;
+    color: #65738d;
+    background: #10192b;
+    font: 13px/22px Consolas, monospace;
+    overflow: hidden;
+    white-space: pre;
+}
+
+#codeInput {
+    width: 100%;
+    height: 100%;
+    padding: 15px;
+    resize: none;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #c6dcff;
+    font: 13px/22px Consolas, monospace;
+    tab-size: 4;
+    white-space: pre;
+    overflow: auto;
+}
+
+.editor-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    gap: 10px;
+}
+
+#fileInput { display: none; }
+
+.output {
+    min-height: 440px;
+    padding: 20px;
+}
+
+.empty-state {
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--muted);
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 18px;
+    background: #202a46;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    margin-bottom: 17px;
+}
+
+.empty-state h3 {
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    font-size: 12px;
+    max-width: 270px;
+    line-height: 1.7;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.metric {
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    border-radius: 9px;
+}
+
+.metric strong {
+    font-size: 25px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.metric span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.score-box {
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+
+.score-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.score-head h3 { font-size: 13px; }
+
+#scoreValue {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--green);
+}
+
+.progress {
+    height: 8px;
+    border-radius: 20px;
+    background: #2b3851;
+    overflow: hidden;
+}
+
+#scoreBar {
+    height: 100%;
+    width: 0;
+    background: var(--green);
+    transition: width .5s;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.issue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.issue {
+    padding: 13px;
+    border-radius: 9px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+}
+
+.issue:hover { border-color: var(--primary); }
+
+.issue-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.issue-name {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tag {
+    font-size: 10px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-weight: 700;
+    height: fit-content;
+}
+
+.error { color: var(--red); background: #47232f; }
+.warning { color: var(--yellow); background: #493a23; }
+.info { color: var(--cyan); background: #193c45; }
+
+.issue p {
+    font-size: 12px;
+    color: #aab7ce;
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.issue code {
+    font: 11px Consolas, monospace;
+    color: #ffb7c2;
+    word-break: break-all;
+}
+
+.issue small {
+    display: block;
+    color: var(--cyan);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.improved-panel {
+    margin-top: 20px;
+    display: none;
+}
+
+.improved-code {
+    padding: 18px;
+    background: #0c1323;
+    color: #aee9d2;
+    font: 12px/1.8 Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    max-height: 350px;
+}
+
+.bottom-actions {
+    padding: 12px 15px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+}
+
+footer {
+    text-align: center;
+    padding: 30px 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media(max-width: 850px) {
+    .workspace { grid-template-columns: 1fr; }
+    .editor-wrap { height: 380px; }
+}
+
+@media(max-width: 480px) {
+    header { padding: 0 15px; }
+    main { padding: 25px 13px; }
+    .panel-header { align-items: flex-start; flex-direction: column; }
+    .metrics { gap: 6px; }
+    .metric { padding: 10px; }
+    .metric strong { font-size: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Code<span>Sense</span> AI</div>
+    <div class="header-right">
+        <span class="status">● Analyzer Ready</span>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>AI-Powered <span>Code Analyzer</span></h1>
+        <p>Analyze your code, detect potential bugs, identify security risks
+        and get actionable improvement suggestions.</p>
+    </section>
+
+    <section class="workspace">
+
+        <!-- CODE EDITOR -->
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>⌨ Code Editor</h3>
+                    <small>Write, paste or upload your source code</small>
+                </div>
+
+                <div class="toolbar">
+                    <select id="language">
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="cpp">C++</option>
+                        <option value="html">HTML</option>
+                        <option value="css">CSS</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="editor-wrap">
+                <div class="line-numbers" id="lineNumbers">1</div>
+                <textarea id="codeInput" spellcheck="false"
+                placeholder="// Paste your source code here..."
+                aria-label="Source code editor"></textarea>
+            </div>
+
+            <div class="editor-footer">
+                <span id="lineCount">0 lines</span>
+                <span id="charCount">0 characters</span>
+            </div>
+
+            <input type="file" id="fileInput"
+            accept=".js,.py,.java,.cpp,.c,.html,.css,.txt">
+
+            <div class="bottom-actions">
+                <button class="btn" onclick="loadSample()">Sample</button>
+                <button class="btn" onclick="document.getElementById('fileInput').click()">↑ Upload</button>
+                <button class="btn" onclick="clearEditor()">Clear</button>
+                <button class="btn primary" id="analyzeBtn" onclick="analyzeCode()">⚡ Analyze Code</button>
+            </div>
+        </div>
+
+        <!-- ANALYSIS RESULT -->
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>◈ Analysis Results</h3>
+                    <small id="resultStatus">Waiting for code analysis</small>
+                </div>
+                <span class="status" id="analysisBadge">READY</span>
+            </div>
+
+            <div class="output" id="output">
+
+                <div class="empty-state">
+                    <div class="empty-icon">⌘</div>
+                    <h3>Ready to Analyze</h3>
+                    <p>Submit your code to discover errors,
+                    bugs, security issues and improvement opportunities.</p>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- IMPROVED CODE -->
+    <section class="panel improved-panel" id="improvedPanel">
+        <div class="panel-header">
+            <div>
+                <h3>✦ Improved Code</h3>
+                <small>Suggested improvements based on detected patterns</small>
+            </div>
+            <span class="status">SUGGESTED</span>
+        </div>
+
+        <pre class="improved-code" id="improvedCode"></pre>
+
+        <div class="bottom-actions">
+            <button class="btn" onclick="copyImproved()">Copy Code</button>
+            <button class="btn primary" onclick="downloadImproved()">↓ Download</button>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    CodeSense AI · Code Assessment & Improvement Tool · Frontend Prototype
+</footer>
+
+<script>
+
+const editor = document.getElementById("codeInput");
+const output = document.getElementById("output");
+
+let detectedIssues = [];
+let improvedSource = "";
+
+const sampleCode = `function login(username, password) {
+    var query = "SELECT * FROM users WHERE username = '" + username + "'";
+    document.getElementById("result").innerHTML = username;
+
+    if (password == "admin123") {
+        console.log("Login successful");
+    }
+
+    eval(username);
+
+    return true;
+}
+
+login("admin", "admin123");`;
+
+function updateEditor() {
+    const lines = editor.value.split("\n").length;
+
+    document.getElementById("lineNumbers").textContent =
+        Array.from({length: lines}, (_, i) => i + 1).join("\n");
+
+    document.getElementById("lineCount").textContent =
+        lines + " lines";
+
+    document.getElementById("charCount").textContent =
+        editor.value.length + " characters";
+}
+
+editor.addEventListener("input", updateEditor);
+
+editor.addEventListener("scroll", () => {
+    document.getElementById("lineNumbers").scrollTop =
+        editor.scrollTop;
+});
+
+function loadSample() {
+    editor.value = sampleCode;
+    document.getElementById("language").value = "javascript";
+    updateEditor();
+}
+
+function clearEditor() {
+    editor.value = "";
+    updateEditor();
+    output.innerHTML = `
+        <div class="empty-state">
+            <div class="empty-icon">⌘</div>
+            <h3>Ready to Analyze</h3>
+            <p>Submit your code to discover potential issues.</p>
+        </div>`;
+    document.getElementById("improvedPanel").style.display = "none";
+    document.getElementById("resultStatus").textContent =
+        "Waiting for code analysis";
+    document.getElementById("analysisBadge").textContent = "READY";
+}
+
+document.getElementById("fileInput").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const allowed = /\.(js|py|java|cpp|c|html|css|txt)$/i;
+
+    if (!allowed.test(file.name)) {
+        alert("Unsupported file format.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        editor.value = event.target.result;
+
+        const ext = file.name.split(".").pop().toLowerCase();
+        const map = {
+            js: "javascript",
+            py: "python",
+            java: "java",
+            cpp: "cpp",
+            c: "cpp",
+            html: "html",
+            css: "css"
+        };
+
+        document.getElementById("language").value = map[ext] || "javascript";
+        updateEditor();
+    };
+
+    reader.readAsText(file);
+    this.value = "";
+});
+
+// ADD ISSUE
+function addIssue(type, name, line, explanation, suggestion, snippet) {
+    detectedIssues.push({
+        type, name, line, explanation, suggestion, snippet
+    });
+}
+
+// BASIC STATIC ANALYSIS
+function analyzeCode() {
+
+    const code = editor.value;
+    const language = document.getElementById("language").value;
+
+    if (!code.trim()) {
+        alert("Please enter or upload code first.");
+        return;
+    }
+
+    const btn = document.getElementById("analyzeBtn");
+    btn.disabled = true;
+    btn.textContent = "Analyzing...";
+
+    setTimeout(() => {
+
+        detectedIssues = [];
+
+        const lines = code.split("\n");
+
+        lines.forEach((line, index) => {
+            const n = index + 1;
+            const s = line.trim();
+
+            if (!s) return;
+
+            // SECURITY DETECTION
+            if (/eval\s*\(/i.test(s)) {
+                addIssue("error", "Unsafe eval() Usage", n,
+                "eval() executes a string as code. Untrusted input can execute malicious commands.",
+                "Avoid eval(). Use safer functions or direct parsing.",
+                s);
+            }
+
+            if (/innerHTML\s*=/i.test(s)) {
+                addIssue("warning", "Potential XSS Vulnerability", n,
+                "Assigning untrusted data to innerHTML can allow attackers to inject HTML or JavaScript.",
+                "Use textContent for plain text, or sanitize HTML with a trusted sanitizer.",
+                s);
+            }
+
+            if (/document\.write\s*\(/i.test(s)) {
+                addIssue("warning", "Unsafe DOM Operation", n,
+                "document.write() can introduce injection vulnerabilities and overwrite page content.",
+                "Use safe DOM methods such as createElement() and textContent.",
+                s);
+            }
+
+            if (/(password|secret|api[_-]?key)\s*[:=]\s*["'][^"']+["']/i.test(s)) {
+                addIssue("error", "Hardcoded Sensitive Information", n,
+                "A password, secret or API key appears directly in the source code.",
+                "Use environment variables or a secure secret manager. Rotate exposed credentials.",
+                s);
+            }
+
+            if (/SELECT\s+.+FROM\s+/i.test(s) && /\+/.test(s)) {
+                addIssue("error", "Possible SQL Injection", n,
+                "SQL query concatenation may allow malicious input to alter the database query.",
+                "Use parameterized queries or prepared statements.",
+                s);
+            }
+
+            // BUG DETECTION
+            if (/==(?!=)/.test(s) && language === "javascript") {
+                addIssue("warning", "Loose Equality Comparison", n,
+                "The == operator performs type conversion, which can produce unexpected results.",
+                "Consider using === for strict equality when appropriate.",
+                s);
+            }
+
+            if (/\bvar\s+/.test(s) && language === "javascript") {
+                addIssue("info", "Use Modern Variable Declaration", n,
+                "var has function scope and can lead to accidental variable redeclaration.",
+                "Prefer const for values that do not change and let for reassigned variables.",
+                s);
+            }
+
+            if (/console\.log\s*\(/.test(s)) {
+                addIssue("info", "Debug Statement Found", n,
+                "Console logs may expose internal information and create unnecessary production output.",
+                "Remove unnecessary debug logs before production.",
+                s);
+            }
+
+            if (/catch\s*\([^)]*\)\s*\{\s*\}/.test(s)) {
+                addIssue("warning", "Empty Error Handler", n,
+                "An empty catch block silently ignores errors and makes debugging difficult.",
+                "Log the error safely or handle the failure appropriately.",
+                s);
+            }
+
+            if (/\bTODO\b|\bFIXME\b/.test(s)) {
+                addIssue("info", "Incomplete Code Marker", n,
+                "This line contains a TODO or FIXME marker.",
+                "Review and complete the pending implementation.",
+                s);
+            }
+
+            if (/^\s*debugger\s*;?/.test(s)) {
+                addIssue("warning", "Debugger Statement", n,
+                "A debugger statement can pause execution when developer tools are open.",
+                "Remove debugger statements before deployment.",
+                s);
+            }
+
+            // PYTHON CHECKS
+            if (language === "python") {
+
+                if (/\bprint\s*\(/.test(s)) {
+                    addIssue("info", "Print Statement", n,
+                    "Print statements are useful during development but may create unnecessary output.",
+                    "Use a configured logging system for production applications.",
+                    s);
+                }
+
+                if (/except\s*:/.test(s)) {
+                    addIssue("warning", "Broad Exception Handling", n,
+                    "A bare except catches almost every exception and can hide important failures.",
+                    "Catch specific exception types.",
+                    s);
+                }
+
+                if (/input\s*\(.*\)\s*(?:==|!=)\s*\d+/.test(s)) {
+                    addIssue("warning", "Possible Type Mismatch", n,
+                    "Python input() returns a string. Comparing it directly with a number may cause unexpected results.",
+                    "Convert input using int() or float() before numeric comparison.",
+                    s);
+                }
+            }
+
+            // HTML CHECKS
+            if (language === "html") {
+                if (/target\s*=\s*["']_blank["']/i.test(s) &&
+                    !/rel\s*=/.test(s)) {
+                    addIssue("warning", "External Link Security", n,
+                    "A link opening in a new tab should use appropriate rel attributes.",
+                    'Add rel="noopener noreferrer" to the anchor element.',
+                    s);
+                }
+
+                if (/<img\b/i.test(s) && !/\balt\s*=/.test(s)) {
+                    addIssue("warning", "Missing Image Alt Text", n,
+                    "Images without alt text reduce accessibility.",
+                    'Add a descriptive alt attribute to the image.',
+                    s);
+                }
+            }
+
+            // CSS CHECKS
+            if (language === "css") {
+                if (/!important/.test(s)) {
+                    addIssue("info", "Excessive !important", n,
+                    "Frequent use of !important makes CSS harder to maintain.",
+                    "Improve selector specificity or reorganize your stylesheet.",
+                    s);
+                }
+            }
+
+            // GENERAL QUALITY
+            if (line.length > 120) {
+                addIssue("info", "Long Code Line", n,
+                "This line is longer than 120 characters and may be difficult to read.",
+                "Break the statement into smaller, readable sections.",
+                s);
+            }
+        });
+
+        // BASIC BRACKET BALANCE CHECK
+        const brackets = { "(": ")", "{": "}", "[": "]" };
+        let stack = [];
+        let quote = null;
+        let escape = false;
+        let comment = false;
+        let bracketError = false;
+
+        for (let i = 0; i < code.length; i++) {
+            const ch = code[i];
+            const next = code[i + 1];
+
+            if (language === "javascript" || language === "java" || language === "cpp") {
+                if (comment) {
+                    if (ch === "\n") comment = false;
+                    continue;
+                }
+
+                if (!quote && ch === "/" && next === "/") {
+                    comment = true;
+                    i++;
+                    continue;
+                }
+            }
+
+            if (quote) {
+                if (escape) escape = false;
+                else if (ch === "\\") escape = true;
+                else if (ch === quote) quote = null;
+                continue;
+            }
+
+            if (ch === '"' || ch === "'" || ch === "`") {
+                quote = ch;
+                continue;
+            }
+
+            if (brackets[ch]) {
+                stack.push(ch);
+            } else if (Object.values(brackets).includes(ch)) {
+                if (!stack.length || brackets[stack.pop()] !== ch) {
+                    bracketError = true;
+                    break;
+                }
+            }
+        }
+
+        if (stack.length || bracketError) {
+            addIssue("error", "Unbalanced Brackets", 1,
+            "Opening and closing brackets do not appear to match.",
+            "Review your parentheses, braces and square brackets.",
+            code.split("\n")[0].trim());
+        }
+
+        renderResults(code);
+
+        btn.disabled = false;
+        btn.textContent = "⚡ Analyze Code";
+
+    }, 350);
+}
+
+// RENDER ANALYSIS
+function renderResults(code) {
+
+    const errors = detectedIssues.filter(i => i.type === "error").length;
+    const warnings = detectedIssues.filter(i => i.type === "warning").length;
+    const infos = detectedIssues.filter(i => i.type === "info").length;
+
+    const deductions = errors * 15 + warnings * 7 + infos * 2;
+    const score = Math.max(0, 100 - deductions);
+
+    let color = score >= 80 ? "var(--green)" :
+                score >= 50 ? "var(--yellow)" : "var(--red)";
+
+    document.getElementById("resultStatus").textContent =
+        "Analysis completed · " + detectedIssues.length + " findings";
+
+    document.getElementById("analysisBadge").textContent =
+        detectedIssues.length ? "REVIEW NEEDED" : "NO PATTERNS FOUND";
+
+    output.innerHTML = `
+        <div class="metrics">
+            <div class="metric">
+                <strong style="color:var(--red)">${errors}</strong>
+                <span>Errors</span>
+            </div>
+            <div class="metric">
+                <strong style="color:var(--yellow)">${warnings}</strong>
+                <span>Warnings</span>
+            </div>
+            <div class="metric">
+                <strong style="color:var(--cyan)">${infos}</strong>
+                <span>Suggestions</span>
+            </div>
+        </div>
+
+        <div class="score-box">
+            <div class="score-head">
+                <h3>Overall Code Quality Score</h3>
+                <span id="scoreValue" style="color:${color}">${score}/100</span>
+            </div>
+            <div class="progress">
+                <div id="scoreBar" style="width:${score}%;background:${color}"></div>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <strong>Detected Issues</strong>
+            <small style="color:var(--muted)">${detectedIssues.length} found</small>
+        </div>
+
+        <div class="issue-list" id="issueList">
+        ${
+            detectedIssues.length === 0
+            ? `<div class="issue">
+                <div class="issue-name" style="color:var(--green)">✓ No known issues detected</div>
+                <p>No issues were identified by the current rule-based checks.
+                This does not guarantee that the code is error-free.</p>
+              </div>`
+            : detectedIssues.map((issue, index) => `
+                <div class="issue" onclick="showIssueLine(${issue.line})">
+                    <div class="issue-top">
+                        <span class="issue-name">${escapeHTML(issue.name)}</span>
+                        <span class="tag ${issue.type}">
+                            ${issue.type.toUpperCase()}
+                        </span>
+                    </div>
+                    <p>Line ${issue.line}: ${escapeHTML(issue.explanation)}</p>
+                    <code>${escapeHTML(issue.snippet)}</code>
+                    <small>💡 ${escapeHTML(issue.suggestion)}</small>
+                </div>
+            `).join("")
+        }
+        </div>
+    `;
+
+    generateImprovedCode(code);
+}
+
+// BASIC SUGGESTED CODE IMPROVEMENTS
+function generateImprovedCode(code) {
+
+    const language = document.getElementById("language").value;
+    let improved = code;
+
+    if (language === "javascript") {
+
+        improved = improved.replace(/\bvar\s+/g, "let ");
+        improved = improved.replace(/==(?!=)/g, "===");
+
+        improved = improved.replace(
+            /document\.getElementById\(([^)]+)\)\.innerHTML\s*=\s*([^;]+);/g,
+            "document.getElementById($1).textContent = $2;"
+        );
+
+        improved = improved.replace(/^\s*debugger\s*;?\s*$/gm, "");
+
+    }
+
+    if (language === "html") {
+        improved = improved.replace(
+            /(<a\b[^>]*target\s*=\s*["']_blank["'])(?![^>]*\brel\s*=)([^>]*>)/gi,
+            '$1 rel="noopener noreferrer"$2'
+        );
+    }
+
+    if (language === "python") {
+        improved = improved.replace(/except\s*:/g, "except Exception:");
+    }
+
+    improvedSource = improved;
+
+    document.getElementById("improvedCode").textContent =
+        improved || "No code available.";
+
+    document.getElementById("improvedPanel").style.display = "block";
+}
+
+// LINE NAVIGATION
+function showIssueLine(line) {
+    const lines = editor.value.split("\n");
+    const position = lines.slice(0, line - 1)
+        .reduce((sum, current) => sum + current.length + 1, 0);
+
+    editor.focus();
+    editor.setSelectionRange(position, position + (lines[line - 1] || "").length);
+
+    const lineHeight = 22;
+    editor.scrollTop = Math.max(0, (line - 1) * lineHeight - 100);
+}
+
+// SAFE HTML DISPLAY
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+// COPY IMPROVED CODE
+async function copyImproved() {
+    try {
+        await navigator.clipboard.writeText(improvedSource);
+        alert("Improved code copied successfully!");
+    } catch {
+        alert("Clipboard access unavailable. Please copy manually.");
+    }
+}
+
+// DOWNLOAD IMPROVED CODE
+function downloadImproved() {
+
+    const language = document.getElementById("language").value;
+
+    const extensions = {
+        javascript: "js",
+        python: "py",
+        java: "java",
+        cpp: "cpp",
+        html: "html",
+        css: "css"
+    };
+
+    const blob = new Blob([improvedSource], {
+        type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "improved-code." + extensions[language];
+
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+// INITIALIZATION
+updateEditor();
+
+</script>
+</body>
+</html>
